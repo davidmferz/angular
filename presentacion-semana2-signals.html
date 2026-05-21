@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana 2 — Angular: Reactividad con Signals</title>
+<style>
+  :root{
+    --rojo:#dd0031; --rosa:#c3002f; --morado:#6f2da8;
+    --tinta:#1a1320; --gris:#5b5566; --suave:#f7f4fa;
+    --code-bg:#241b2e; --code-key:#ff79c6; --code-fn:#8be9fd;
+    --code-num:#bd93f9; --code-str:#f1fa8c; --code-com:#7a7088;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#0e0a12; color:var(--tinta);
+    overflow:hidden;
+  }
+  .slide{
+    position:absolute; inset:0;
+    display:none; flex-direction:column;
+    justify-content:center;
+    padding:5vh 8vw;
+    background:var(--suave);
+    animation:fade .35s ease;
+  }
+  .slide.activa{display:flex;}
+  @keyframes fade{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+  h1{font-size:4.4rem;line-height:1.1;color:var(--rosa);font-weight:800;}
+  h2{font-size:3rem;line-height:1.15;color:var(--rosa);font-weight:800;margin-bottom:2.4rem;}
+  h2 .num{
+    display:inline-block;background:linear-gradient(135deg,var(--rojo),var(--morado));
+    color:#fff;font-size:1.7rem;width:3rem;height:3rem;line-height:3rem;
+    text-align:center;border-radius:50%;margin-right:1rem;vertical-align:middle;
+  }
+  p,li{font-size:1.95rem;line-height:1.55;color:var(--tinta);}
+  ul{list-style:none;}
+  li{margin:1.1rem 0;padding-left:2.8rem;position:relative;}
+  li::before{content:"▸";position:absolute;left:0;color:var(--rojo);font-weight:800;}
+  li small{display:block;font-size:1.35rem;color:var(--gris);padding-top:.2rem;}
+  strong{color:var(--rosa);}
+  .sub{font-size:2rem;color:var(--gris);margin-top:1.4rem;}
+  .destacado{
+    background:linear-gradient(135deg,var(--rojo),var(--morado));
+    color:#fff;padding:1.6rem 2.2rem;border-radius:18px;
+    font-size:2.1rem;font-weight:700;margin-top:2rem;display:inline-block;
+  }
+  .analogia{
+    border-left:8px solid var(--rojo);background:#fff;
+    padding:1.4rem 2rem;border-radius:0 14px 14px 0;margin-top:1.8rem;
+    font-size:1.8rem;font-style:italic;color:var(--gris);
+  }
+  pre{
+    background:var(--code-bg);color:#f8f8f2;border-radius:14px;
+    padding:1.6rem 2rem;font-size:1.5rem;line-height:1.6;margin-top:1.6rem;
+    font-family:"SF Mono",Menlo,Consolas,monospace;overflow:auto;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.6);
+  }
+  .k{color:var(--code-key);} .f{color:var(--code-fn);} .n{color:var(--code-num);}
+  .s{color:var(--code-str);} .c{color:var(--code-com);}
+  .dos{display:flex;gap:2rem;margin-top:1.4rem;flex-wrap:wrap;}
+  .dos > div{flex:1;min-width:320px;}
+  .tag{
+    display:inline-block;background:var(--rojo);color:#fff;
+    font-size:1.25rem;font-weight:700;padding:.3rem 1rem;border-radius:999px;
+    margin-bottom:.7rem;letter-spacing:.04em;
+  }
+  .tag.morado{background:var(--morado);}
+  table{border-collapse:collapse;margin-top:1.6rem;font-size:1.6rem;width:100%;}
+  td,th{border:1px solid #ddd;padding:.9rem 1.3rem;text-align:left;}
+  th{background:var(--rosa);color:#fff;font-size:1.5rem;}
+  tr:nth-child(even){background:#fff;}
+  code.inl{background:#efe7f4;color:var(--morado);padding:.1rem .55rem;
+    border-radius:6px;font-family:"SF Mono",Menlo,monospace;font-size:.92em;}
+
+  /* Portada / cierre */
+  .portada{background:linear-gradient(140deg,#dd0031 0%,#6f2da8 100%);align-items:flex-start;}
+  .portada h1,.portada h2,.portada p{color:#fff;}
+  .portada .kicker{font-size:1.7rem;letter-spacing:.32em;text-transform:uppercase;
+    opacity:.85;margin-bottom:1.4rem;}
+  .portada h1{font-size:5rem;}
+  .portada .autor{margin-top:2.6rem;font-size:2rem;opacity:.92;font-weight:600;}
+
+  /* HUD */
+  .hud{position:fixed;bottom:1.4rem;right:1.8rem;font-size:1.1rem;
+    color:#fff;background:rgba(0,0,0,.45);padding:.4rem 1rem;border-radius:999px;
+    z-index:10;font-variant-numeric:tabular-nums;}
+  .barra{position:fixed;top:0;left:0;height:6px;
+    background:linear-gradient(90deg,var(--rojo),var(--morado));
+    transition:width .3s ease;z-index:10;}
+  .nav{position:fixed;bottom:1.4rem;left:1.8rem;display:flex;gap:.6rem;z-index:10;}
+  .nav button{
+    border:none;background:rgba(0,0,0,.45);color:#fff;font-size:1.4rem;
+    width:2.8rem;height:2.8rem;border-radius:50%;cursor:pointer;
+  }
+  .nav button:hover{background:var(--rojo);}
+  .pista{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);
+    color:rgba(255,255,255,.5);font-size:1rem;z-index:10;}
+</style>
+</head>
+<body>
+
+<div class="barra" id="barra"></div>
+
+<!-- 1 PORTADA -->
+<section class="slide portada activa">
+  <div class="kicker">Curso de Angular · Semana 2</div>
+  <h1>Reactividad<br>con Signals</h1>
+  <p class="sub" style="color:#fff;opacity:.9;">Que la pantalla se actualice sola cuando cambian los datos</p>
+  <div class="autor">👨‍🏫 Prof. David Ferz</div>
+</section>
+
+<!-- 2 AGENDA -->
+<section class="slide">
+  <h2><span class="num">1</span>¿Qué veremos hoy?</h2>
+  <ul>
+    <li>Qué es un <strong>Signal</strong> y por qué cambia todo</li>
+    <li>Valores que se calculan solos: <strong>computed</strong></li>
+    <li>Reaccionar a los cambios: <strong>effect</strong></li>
+    <li>Modificar datos: <strong>set</strong> y <strong>update</strong></li>
+    <li>Mostrar cosas con condición: <strong>@if</strong></li>
+    <li>🚀 Demo en vivo: un contador reactivo</li>
+  </ul>
+</section>
+
+<!-- 3 REPASO ANGULAR -->
+<section class="slide">
+  <h2><span class="num">2</span>Repaso: ¿Qué es Angular?</h2>
+  <ul>
+    <li>Un <strong>framework</strong> de desarrollo web — una caja de herramientas ya armada</li>
+    <li>Creado y mantenido por <strong>Google</strong></li>
+    <li>Se programa con <strong>TypeScript</strong> (JavaScript más ordenado y seguro)</li>
+    <li>Construye aplicaciones que viven en el <strong>navegador</strong></li>
+  </ul>
+  <div class="destacado">Hoy le damos un superpoder: la reactividad ⚡</div>
+</section>
+
+<!-- 4 QUE ES UN SIGNAL -->
+<section class="slide">
+  <h2><span class="num">3</span>¿Qué es un Signal?</h2>
+  <p>Una <strong>caja</strong> que guarda un valor… y que <strong>avisa</strong> a todos cada vez que ese valor cambia. 📦🔔</p>
+  <div class="analogia">
+    🧮 Como Excel: si A2 tiene <b>=A1*2</b> y cambio A1, A2 se actualiza sola.
+    Nadie aprieta "recalcular". Con Signals, Angular funciona igual.
+  </div>
+  <p style="margin-top:1.8rem;">La pantalla "observa" la caja → el dato cambia → la pantalla se redibuja <strong>sola</strong>.</p>
+</section>
+
+<!-- 5 CREAR Y LEER -->
+<section class="slide">
+  <h2><span class="num">4</span>Crear y leer un Signal</h2>
+  <pre><span class="c">// crear: una caja llamada "contador" que guarda números, inicia en 0</span>
+<span class="k">protected readonly</span> contador = <span class="f">signal</span>&lt;<span class="k">number</span>&gt;(<span class="n">0</span>);</pre>
+  <pre><span class="c">// leer: SIEMPRE con paréntesis</span>
+contador()   <span class="c">// 👉 devuelve el valor de adentro</span></pre>
+  <div class="destacado">📌 Regla de oro: un Signal se lee con <code class="inl" style="color:#fff;background:rgba(255,255,255,.25)">( )</code></div>
+</section>
+
+<!-- 6 COMPUTED -->
+<section class="slide">
+  <h2><span class="num">5</span>computed — valor derivado</h2>
+  <p>Un valor que <strong>se calcula solo</strong> a partir de otros signals.</p>
+  <pre><span class="c">// "doble" siempre vale el contador por dos</span>
+<span class="k">protected readonly</span> doble = <span class="f">computed</span>&lt;<span class="k">number</span>&gt;(() =&gt; <span class="k">this</span>.contador() * <span class="n">2</span>);</pre>
+  <ul>
+    <li>Nunca se cambia a mano — no hay botón para "doble"</li>
+    <li>Si <code class="inl">contador</code> = 6 → <code class="inl">doble</code> = 12, al instante</li>
+  </ul>
+</section>
+
+<!-- 7 EFFECT -->
+<section class="slide">
+  <h2><span class="num">6</span>effect — reaccionar a un cambio</h2>
+  <p>Una <strong>alarma</strong>: se programa una vez y se dispara sola cuando algo cambia.</p>
+  <pre><span class="f">effect</span>(() =&gt; {
+  console.<span class="f">log</span>(<span class="s">'[effect] contador cambió a:'</span>, <span class="k">this</span>.contador());
+});</pre>
+  <p>👉 En una app real, un effect podría <strong>guardar datos</strong> o <strong>avisar a un servidor</strong>.</p>
+</section>
+
+<!-- 8 SET vs UPDATE -->
+<section class="slide">
+  <h2><span class="num">7</span>Cambiar el valor: set y update</h2>
+  <div class="dos">
+    <div>
+      <span class="tag">SET</span>
+      <p>Pone un valor nuevo, directo.</p>
+      <pre><span class="c">// Decrementar</span>
+contador.<span class="f">set</span>(contador() - <span class="n">1</span>);</pre>
+    </div>
+    <div>
+      <span class="tag morado">UPDATE</span>
+      <p>Usa el valor anterior para calcular el nuevo.</p>
+      <pre><span class="c">// Incrementar</span>
+contador.<span class="f">update</span>(v =&gt; v + <span class="n">1</span>);</pre>
+    </div>
+  </div>
+  <div class="destacado">¿El valor nuevo depende del viejo? → usa <b>update</b></div>
+</section>
+
+<!-- 9 @IF -->
+<section class="slide">
+  <h2><span class="num">8</span>@if — mostrar con condición</h2>
+  <p>Muestra algo en pantalla <strong>solo</strong> si se cumple una condición.</p>
+  <pre><span class="k">@if</span> (contador() === <span class="n">10</span>) {
+  &lt;p class=<span class="s">"mensaje-meta"</span>&gt;¡Llegaste a 10!&lt;/p&gt;
+}</pre>
+  <ul>
+    <li>Mientras el contador ≠ 10 → el mensaje <strong>no existe</strong></li>
+    <li>Llega a 10 → aparece. Pasa a 11 → desaparece</li>
+  </ul>
+</section>
+
+<!-- 10 DEMO -->
+<section class="slide portada" style="background:linear-gradient(140deg,#6f2da8,#dd0031);">
+  <div class="kicker">Manos a la obra</div>
+  <h1>🚀 Demo en vivo</h1>
+  <p class="sub" style="color:#fff;">Contador → Incrementar → el doble cambia solo →
+  effect en la consola → llegar a 10 → ¡aparece el mensaje!</p>
+</section>
+
+<!-- 11 REPASO -->
+<section class="slide">
+  <h2><span class="num">9</span>Repaso — 5 palabras clave</h2>
+  <table>
+    <tr><th>Concepto</th><th>Para qué sirve</th></tr>
+    <tr><td><b>signal</b></td><td>Caja que guarda un valor y avisa cuando cambia</td></tr>
+    <tr><td><b>computed</b></td><td>Valor que se calcula solo a partir de otros</td></tr>
+    <tr><td><b>effect</b></td><td>Acción que se dispara sola ante un cambio</td></tr>
+    <tr><td><b>set / update</b></td><td>Las dos formas de cambiar un signal</td></tr>
+    <tr><td><b>@if</b></td><td>Mostrar algo solo si se cumple una condición</td></tr>
+  </table>
+</section>
+
+<!-- 12 CIERRE -->
+<section class="slide portada">
+  <div class="kicker">Semana 2 · Completada</div>
+  <h1>Los datos cambian,<br>la pantalla se<br>actualiza sola.</h1>
+  <p class="sub" style="color:#fff;">Eso es <b>reactividad con Signals</b> ✨</p>
+  <div class="autor">¿Preguntas? · Prof. David Ferz</div>
+</section>
+
+<!-- HUD -->
+<div class="hud"><span id="actual">1</span> / <span id="total">12</span></div>
+<div class="nav">
+  <button onclick="mover(-1)">‹</button>
+  <button onclick="mover(1)">›</button>
+</div>
+<div class="pista">← → para navegar · F11 pantalla completa</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  document.getElementById('total').textContent=slides.length;
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('activa',n===i));
+    document.getElementById('actual').textContent=i+1;
+    document.getElementById('barra').style.width=((i+1)/slides.length*100)+'%';
+  }
+  function mover(d){
+    i=Math.min(slides.length-1,Math.max(0,i+d));
+    render();
+  }
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();mover(1);}
+    if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();mover(-1);}
+    if(e.key==='Home'){i=0;render();}
+    if(e.key==='End'){i=slides.length-1;render();}
+  });
+  document.addEventListener('click',e=>{if(!e.target.closest('.nav'))mover(1);});
+  render();
+</script>
+</body>
+</html>
