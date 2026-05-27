@@ -1,32 +1,10 @@
-<!--
-  Plantilla raíz - Semana 2.
-  Muestra el contador y su valor derivado (doble), dos botones para
-  modificarlo y un @if que aparece solo cuando contador === 10.
--->
-<main class="contenedor">
-  <h1>{{ titulo() }}</h1>
-  <h2>Por {{ autor() }}</h2>
+<!-- con signal -->
+<h1>{{ titulo() }}</h1>
+<!-- sin signal -->
+<h2>{{ subtitulo }}</h2>
+<!-- texto de computed -->
+<p>{{ tituloMayusculas() }}</p>
 
-  <p>
-    Angular es un framework de desarrollo web de código abierto mantenido
-    por Google. Permite construir aplicaciones de una sola página (SPA)
-    usando TypeScript, componentes reutilizables y un sistema de
-    reactividad moderno basado en <strong>Signals</strong>.
-  </p>
+<p>El tiulo tiene # letras</p>
 
-  <section class="contador-panel">
-    <h3>Demo de Signals</h3>
-
-    <p class="valor">Contador: <strong>{{ contador() }}</strong></p>
-    <p class="valor">Doble: <strong>{{ doble() }}</strong></p>
-
-    <div class="botones">
-      <button type="button" (click)="incrementar()">Incrementar</button>
-      <button type="button" (click)="decrementar()">Decrementar</button>
-    </div>
-
-    @if (contador() === 10) {
-      <p class="mensaje-meta">¡Llegaste a 10!</p>
-    }
-  </section>
-</main>
+<button (click)="cambiarTitulo()">Cambiar Título</button>

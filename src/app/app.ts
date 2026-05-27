@@ -1,33 +1,29 @@
-// Componente raíz - Semana 2.
-// Se agrega reactividad con signals: contador (estado), doble (derivado)
-// y un effect() que reacciona a cambios. Los botones modifican el estado
-// con set() y update().
-import { Component, computed, effect, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
+  //crear singal
   protected readonly titulo = signal<string>('Mi primera app Angular');
-  protected readonly autor = signal<string>('Prof. David Ferz');
-
-  protected readonly contador = signal<number>(0);
-  protected readonly doble = computed<number>(() => this.contador() * 2);
+  protected readonly contador = signal<number>(100);
+  // crear un computed
+  protected readonly tituloMayusculas = computed(() =>
+    this.titulo().toUpperCase(),
+  );
+  // crear una variable tradicional aburrida :C
+  protected readonly subtitulo = '¡Hola, mundo!';
 
   constructor() {
-    effect(() => {
-      console.log('[effect] contador cambió a:', this.contador());
-    });
+    console.log(this.titulo());
+    console.log(this.subtitulo);
+    console.log(this.contador());
   }
 
-  protected incrementar(): void {
-    this.contador.update(valor => valor + 1);
-  }
-
-  protected decrementar(): void {
-    this.contador.set(this.contador() - 1);
+  protected cambiarTitulo(): void {
+    this.titulo.set('¡Hola, Angular!');
   }
 }
