@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, effect, signal } from '@angular/core';
 
 @Component({
   selector: 'app-root',
@@ -14,6 +14,7 @@ export class App {
   protected readonly tituloMayusculas = computed(() =>
     this.titulo().toUpperCase(),
   );
+  protected readonly longitud = computed(() => this.titulo().length);
   // crear una variable tradicional aburrida :C
   protected readonly subtitulo = '¡Hola, mundo!';
 
@@ -21,6 +22,14 @@ export class App {
     console.log(this.titulo());
     console.log(this.subtitulo);
     console.log(this.contador());
+
+    effect(() => {
+      console.log('El título ha cambiado a: ' + this.titulo());
+    });
+
+    effect(() => {
+      console.log('Mayusculas cambiaron a:' + this.tituloMayusculas());
+    });
   }
 
   protected cambiarTitulo(): void {
