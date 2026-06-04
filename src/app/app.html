@@ -25,4 +25,12 @@
   @if(mostrarMensaje()){
   <p>Este mensaje solo aparece cuando mostrarMensaje=true</p>
   }
+
+  <h3>Lista de frutas</h3>
+  <button (click)="agregarFruta()">Agregar fruta 🍓</button>
+  <ul>
+    @for(fruta of frutas(); track fruta) {
+    <li>{{ fruta }}</li>
+    }
+  </ul>
 </div>

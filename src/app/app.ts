@@ -12,6 +12,10 @@ export class App {
   protected readonly contador = signal<number>(100);
   protected readonly mostrarMensaje = signal<boolean>(false);
   protected readonly modoOscuro = signal<boolean>(false);
+  protected readonly frutas = signal<string[]>(['Manzana', 'Plátano', 'Uva']);
+  protected readonly numeroTabla = signal<number>(1);
+  protected readonly multiplicadores = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
   // crear un computed
   protected readonly tituloMayusculas = computed(() =>
     this.titulo().toUpperCase(),
@@ -21,17 +25,7 @@ export class App {
   protected readonly subtitulo = '¡Hola, mundo!';
 
   constructor() {
-    console.log(this.titulo());
-    console.log(this.subtitulo);
-    console.log(this.contador());
-
-    effect(() => {
-      console.log('El título ha cambiado a: ' + this.titulo());
-    });
-
-    effect(() => {
-      console.log('Mayusculas cambiaron a:' + this.tituloMayusculas());
-    });
+    console.log(this.frutas());
   }
 
   protected cambiarTitulo(): void {
@@ -44,5 +38,9 @@ export class App {
 
   protected toggleModoOscuro(): void {
     this.modoOscuro.set(!this.modoOscuro());
+  }
+
+  protected agregarFruta(): void {
+    this.frutas.update((fruta) => [...fruta, 'Fresa']);
   }
 }
