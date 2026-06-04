@@ -10,6 +10,8 @@ export class App {
   //crear singal
   protected readonly titulo = signal<string>('Mi primera app Angular');
   protected readonly contador = signal<number>(100);
+  protected readonly mostrarMensaje = signal<boolean>(false);
+  protected readonly modoOscuro = signal<boolean>(false);
   // crear un computed
   protected readonly tituloMayusculas = computed(() =>
     this.titulo().toUpperCase(),
@@ -34,5 +36,13 @@ export class App {
 
   protected cambiarTitulo(): void {
     this.titulo.set('¡Hola, Angular!');
+  }
+
+  protected toogleMensaje(): void {
+    this.mostrarMensaje.set(!this.mostrarMensaje());
+  }
+
+  protected toggleModoOscuro(): void {
+    this.modoOscuro.set(!this.modoOscuro());
   }
 }

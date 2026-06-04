@@ -1,10 +1,28 @@
-<!-- con signal -->
-<h1>{{ titulo() }}</h1>
-<!-- sin signal -->
-<h2>{{ subtitulo }}</h2>
-<!-- texto de computed -->
-<p>{{ tituloMayusculas() }}</p>
+<div
+  [style.background-color]="modoOscuro() ? '#000' : '#fff'"
+  [style.color]="modoOscuro() ? '#fff' : '#000'"
+  style="min-height: 100vh; padding: 16px"
+>
+  <!-- con signal -->
+  <h1>{{ titulo() }}</h1>
+  <!-- sin signal -->
+  <h2>{{ subtitulo }}</h2>
+  <!-- texto de computed -->
+  <p>{{ tituloMayusculas() }}</p>
 
-<p>El tiulo tiene {{ longitud()}} letras</p>
+  <p>El tiulo tiene {{ longitud()}} letras</p>
 
-<button (click)="cambiarTitulo()">Cambiar Título</button>
+  <button (click)="cambiarTitulo()">Cambiar Título</button>
+
+  <button (click)="toogleMensaje()">
+    {{ mostrarMensaje() ? 'Ocultar' : 'Mostrar' }} Mensaje
+  </button>
+
+  <button (click)="toggleModoOscuro()">
+    {{ modoOscuro() ? 'Modo Claro' : 'Modo Oscuro' }}
+  </button>
+
+  @if(mostrarMensaje()){
+  <p>Este mensaje solo aparece cuando mostrarMensaje=true</p>
+  }
+</div>
